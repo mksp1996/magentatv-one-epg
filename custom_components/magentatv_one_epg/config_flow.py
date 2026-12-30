@@ -2,7 +2,7 @@
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers import selector
-from .const import DOMAIN, CONF_REMOTE, CONF_GUIDE, CONF_CHANNELS, CONF_FEED, CONF_ENTER, DEFAULT_GUIDE
+from .const import DOMAIN, CONF_REMOTE, CONF_GUIDE, CONF_CHANNELS, CONF_FEED, CONF_ENTER, DEFAULT_GUIDE, CONF_ENABLE_EPG
 from .model import parse_channels, parse_keys, validate_url
 
 def schema(values):
@@ -12,6 +12,7 @@ def schema(values):
         vol.Required(CONF_GUIDE, default=values.get(CONF_GUIDE, DEFAULT_GUIDE)): str,
         vol.Optional(CONF_CHANNELS, default=values.get(CONF_CHANNELS, "")):
             selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
+        vol.Required(CONF_ENABLE_EPG, default=values.get(CONF_ENABLE_EPG, True)): bool,
         vol.Optional(CONF_FEED, default=values.get(CONF_FEED, "")): str,
         vol.Required(CONF_ENTER, default=values.get(CONF_ENTER, False)): bool,
     })

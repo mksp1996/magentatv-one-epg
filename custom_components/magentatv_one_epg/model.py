@@ -7,7 +7,7 @@ import re
 import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
 
-MAX_XML = 30 * 1024 * 1024
+MAX_XML = 64 * 1024 * 1024
 MAX_CHANNELS = 300
 KEY_RE = re.compile(r"(?:[A-Z][A-Z0-9_]*|[0-9])\Z")
 TIME_RE = re.compile(r"(\d{14})(?:\s*([+-]\d{4}|Z))?\Z")
@@ -106,3 +106,114 @@ def schedule(data: dict, xmltv_id: str, now: datetime | None = None, limit: int 
     now = now or datetime.now(timezone.utc)
     return [dict(item) for item in data.get(xmltv_id, [])
             if datetime.fromisoformat(item["stop"]) > now][:limit]
+
+# Avoid putting thousands of programmes in the HA state machine/recorder.
+# The dashboard asks for a small slice of this in-memory catalogue.
+@dataclass(frozen=True)
+class GuideData:
+    channels: dict
+    programmes: dict
+
+def parse_catalog(raw: bytes, now: datetime | None = None) -> GuideData:
+    """Parse feed metadata and current/future programmes; bound input and output."""
+    if len(raw) > MAX_XML:
+        raise ValueError("XMLTV-Datei zu groß")
+    if raw.startswith(b"\x1f\x8b"):
+        with gzip.GzipFile(fileobj=BytesIO(raw)) as stream:
+            raw = stream.read(MAX_XML + 1)
+    if len(raw) > MAX_XML:
+        raise ValueError("XMLTV-Datei zu groß")
+    raw = re.sub(rb'''<!DOCTYPE\s+tv\s+SYSTEM\s+(?:"xmltv\.dtd"|'xmltv\.dtd')\s*>''', b"", raw, count=1)
+    upper = raw.replace(b"\x00", b"").upper()
+    if b"<!DOCTYPE" in upper or b"<!ENTITY" in upper:
+        raise ValueError("XMLTV mit DTD/Entities wird nicht unterstützt")
+    del upper
+    now = now or datetime.now(timezone.utc)
+    channels, programmes = {}, {}
+    root = None
+    depth = 0
+    count = 0
+    for event, elem in ET.iterparse(BytesIO(raw), events=("start","end")):
+        if event == "start":
+            depth += 1
+            if root is None:
+                root = elem
+                if root.tag != "tv":
+                    raise ValueError("Kein XMLTV-Dokument")
+            continue
+        if depth == 2:
+            if elem.tag == "channel":
+                key = (elem.get("id") or "").strip()
+                name = next((t.text.strip() for t in elem.findall("display-name") if t.text and t.text.strip()), key)
+                if key and len(key) <= 200 and len(channels) < 4000:
+                    channels[key] = name[:100]
+            elif elem.tag == "programme":
+                key = elem.get("channel")
+                try:
+                    start, stop = parse_time(elem.attrib["start"]), parse_time(elem.attrib["stop"])
+                except (KeyError, ValueError):
+                    start = stop = None
+                if (key and len(key) <= 200 and start and stop and start < stop
+                        and stop > now - timedelta(hours=6) and start < now + timedelta(days=7)
+                        and count < 180000):
+                    texts = elem.findall("title")
+                    title = next((t.text for t in texts if t.get("lang") in ("de","deu") and t.text), None)
+                    title = title or next((t.text for t in texts if t.text), "Unbekannt")
+                    desc = elem.findtext("desc") or ""
+                    category = elem.findtext("category") or ""
+                    programmes.setdefault(key, []).append({
+                        "title": (title.strip() or "Unbekannt")[:250],
+                        "start": start.isoformat(), "stop": stop.isoformat(),
+                        "description": desc.strip()[:400], "category": category.strip()[:80],
+                    })
+                    count += 1
+            root.remove(elem)
+        depth -= 1
+    if not programmes:
+        raise ValueError("Keine aktuellen Programme in der XMLTV-Quelle")
+    programmes = {key: sorted(items, key=lambda x:x["start"]) for key, items in programmes.items()}
+    for key in programmes:
+        channels.setdefault(key, key)
+    return GuideData(channels, programmes)
+
+def _norm(name: str) -> str:
+    return "".join(c for c in name.casefold() if c.isalnum()).removesuffix("hd")
+
+PREFERRED = ["daserste", "ard", "zdf", "rtl", "sat1", "prosieben", "vox", "rtl2", "kabeleins",
+             "3sat", "arte", "superrtl", "zdfneo", "phoenix", "ntv", "welt", "dmax",
+             "n24doku", "tele5", "sport1", "eurosport1", "kika"]
+
+def guide_slice(data: GuideData, mapped: list[Channel], start: datetime, hours: int,
+                query: str = "", offset: int = 0, limit: int = 24, mapped_only: bool = False) -> dict:
+    end = start + timedelta(hours=hours)
+    mapping = {}
+    for c in mapped:
+        if c.xmltv_id:
+            mapping[c.xmltv_id] = c
+        else:
+            matches = [key for key, name in data.channels.items() if _norm(name) == _norm(c.name)]
+            if len(matches) == 1:
+                mapping[matches[0]] = c
+    query = query.strip().casefold()
+    keys = [key for key in data.channels if key in data.programmes or key in mapping]
+    keys.extend(key for key in mapping if key not in keys)
+    def rank(key):
+        if key in mapping:
+            return (0, mapping[key].number, "")
+        name = data.channels.get(key, key)
+        norm = _norm(name)
+        return (1, PREFERRED.index(norm) if norm in PREFERRED else len(PREFERRED), name.casefold())
+    keys = [key for key in keys if (not mapped_only or key in mapping)
+            and (not query or query in data.channels.get(key,key).casefold() or query in key.casefold()
+                 or (key in mapping and query in mapping[key].name.casefold()))]
+    keys.sort(key=rank)
+    rows = []
+    for key in keys[offset:offset+limit]:
+        ch = mapping.get(key)
+        programmes = [p for p in data.programmes.get(key, [])
+                      if datetime.fromisoformat(p["start"]) < end
+                      and datetime.fromisoformat(p["stop"]) > start][:100]
+        rows.append({"id": key, "name": ch.name if ch else data.channels.get(key,key),
+                     "number": ch.number if ch else None, "programmes": programmes})
+    return {"start": start.isoformat(), "end": end.isoformat(), "rows": rows, "total": len(keys),
+            "offset": offset, "mapped_count": len(mapping)}

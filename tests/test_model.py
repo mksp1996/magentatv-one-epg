@@ -65,5 +65,34 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(model.parse_time("20261230200000 +0100"), NOW)
         self.assertEqual(model.parse_time("20261230190000"), NOW)
 
+class GuideTests(unittest.TestCase):
+    def setUp(self):
+        raw = XML.replace(b"<tv>", b'<tv><channel id="a"><display-name>Das Erste HD</display-name></channel><channel id="z"><display-name>ZDF</display-name></channel>')
+        self.data = model.parse_catalog(gzip.compress(raw), NOW)
+    def test_auto_catalog_without_mapping(self):
+        self.assertEqual(self.data.channels["a"], "Das Erste HD")
+        guide = model.guide_slice(self.data, [], NOW, 3)
+        self.assertEqual([x["name"] for x in guide["rows"]], ["Das Erste HD", "ZDF"])
+        self.assertIsNone(guide["rows"][0]["number"])
+        self.assertEqual([x["title"] for x in guide["rows"][0]["programmes"]], ["Nachrichten", "Film"])
+    def test_mapping_and_search(self):
+        channels = model.parse_channels("12 | ZDF | z")
+        guide = model.guide_slice(self.data, channels, NOW, 3, mapped_only=True)
+        self.assertEqual(guide["rows"][0]["number"], 12)
+        self.assertEqual(guide["total"], 1)
+        self.assertEqual(model.guide_slice(self.data, [], NOW, 3, query="ZDF")["total"], 1)
+    def test_pagination(self):
+        self.assertEqual(model.guide_slice(self.data, [], NOW, 3, offset=1, limit=1)["rows"][0]["id"], "z")
+    def test_window_excludes_ended_programmes(self):
+        from datetime import timedelta
+        guide = model.guide_slice(self.data, [], NOW + timedelta(minutes=15), 1)
+        self.assertEqual([x["title"] for x in guide["rows"][0]["programmes"]], ["Film"])
+    def test_empty_feed_fails(self):
+        with self.assertRaises(ValueError):
+            model.parse_catalog(b"<tv/>", NOW)
+    def test_reject_unsafe_dtd(self):
+        with self.assertRaises(ValueError):
+            model.parse_catalog(b'<!DOCTYPE tv [<!ENTITY x "x">]><tv/>', NOW)
+
 if __name__ == "__main__":
     unittest.main()

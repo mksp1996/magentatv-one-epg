@@ -1,13 +1,34 @@
 # MagentaTV One EPG (2. Generation)
 
-**Version 0.1.0 – experimentelle Custom Integration für Home Assistant.**
+**Version 0.2.0 – experimentelle Custom Integration für Home Assistant.**
 Inoffizielles Projekt, nicht mit der Telekom verbunden. Es benötigt keine Telekom-Anmeldedaten.
+
+## Neu in 0.2.0: EPG direkt im Home-Assistant-Dashboard
+
+**Für bestehende Installationen: In HACS die neueste Version herunterladen, Home Assistant neu starten und das Dashboard neu laden (gegebenenfalls Strg+F5).**
+
+1. Das gewünschte Dashboard öffnen → Bearbeiten → Karte hinzufügen.
+2. **MagentaTV EPG** suchen und hinzufügen. Alternativ eine manuelle Karte mit diesem YAML anlegen:
+
+```yaml
+type: custom:magentatv-epg-card
+hours: 3
+rows: 20
+```
+
+Die Karte enthält eine scrollbare Programm-Zeitachse, Senderreihen, Suche, Jetzt, Zeitnavigation, Seitenwechsel, Sendungsdetails und bei zugeordneten Sendern die Umschaltfunktion. Am besten eine volle Dashboard-Breite verwenden.
+
+Die Karte wird automatisch über die Integration geladen. Wenn sie nach dem Neustart und Neuladen nicht gefunden wird, unter Einstellungen → Dashboards → Ressourcen die JavaScript-Modul-URL `/magentatv_one_epg/static/epg-card.js?v=0.2.0` hinzufügen (ggf. erweiterter Modus).
+
+Standardmäßig wird der deutsche öffentliche XMLTV-Feed von [FreeEPG](https://www.free-epg.de/countries/de) alle vier Stunden geladen. Es handelt sich nicht um das Telekom-eigene EPG oder die persönliche MagentaTV-Senderliste. Der Abruf erfolgt durch Home Assistant, der Anbieter erhält die üblichen Verbindungsdaten. Eine eigene XMLTV-Quelle kann festgelegt oder der Abruf deaktiviert werden. Ohne Senderliste wird der verfügbare EPG-Katalog angezeigt. Die XMLTV-ID eines Senders ist in den Sendungsdetails bzw. in der Senderzeile sichtbar.
+
+**Keine Sendernummer ist voreingestellt:** Zum Anklicken und Umschalten die tatsächlichen Nummern der Box im Integrationsdialog zuordnen. In der Karte kann „Meine Sender“ dann auf diese Sender filtern.
 
 ## Was kann die Integration?
 
 - EPG auf der Box öffnen, mit Pfeiltasten navigieren, OK/Zurück, Sendungsinfo, Home, Live-TV und Sender +/−.
 - Sendernummern direkt per Aktion eingeben oder eine eigene Senderliste als Auswahl-Entität verwenden.
-- Optional: XMLTV-Programmübersicht (XML oder gzip-komprimiertes XML, HTTP/HTTPS) mit laufender und kommenden Sendungen für den zuletzt gewählten Sender. Die Aktion `get_schedule` kann die Vorschau jedes zugeordneten Senders unabhängig vom Umschalten abrufen.
+- EPG-Dashboard-Karte (XMLTV, standardmäßig FreeEPG Deutschland) mit Zeitachse und Sendungsdetails; zusätzlich Sensor für den zuletzt gewählten Sender und die Aktionen `get_guide` und `get_schedule`.
 - Einrichtung über die HA-Oberfläche und anpassbare EPG-Tastenfolge.
 - Keine Bildschirmspiegelung, kein IPTV-Streaming, keine Aufnahme-API, keine automatische Telekom-Senderliste und kein Auslesen der tatsächlich auf der Box laufenden Sendung.
 
@@ -18,7 +39,7 @@ Die Steuerung sendet Android-TV-Tasten über Home Assistants offizielle Integrat
 - Home Assistant 2025.6 oder neuer (angestrebte Mindestversion, nicht in einer laufenden HA-Instanz getestet).
 - MagentaTV One (2. Generation) im selben erreichbaren Netzwerk.
 - HA-Integration **Android TV Remote** installiert und mit der Box gekoppelt.
-- Optional eine eigene, zulässige XMLTV-Quelle. Die Integration enthält keine EPG-Datenbank und keine Telekom-EPG-Schnittstelle.
+- Internetverbindung für den Standard-EPG oder optional eine eigene zulässige XMLTV-Quelle. Die Integration enthält keine EPG-Datenbank und keine Telekom-EPG-Schnittstelle.
 
 ## 1. Box koppeln und Tasten prüfen
 
@@ -43,7 +64,7 @@ Wenn die Programmübersicht nicht erscheint, zunächst prüfen, ob normale Taste
 2. Den Ordner `custom_components/magentatv_one_epg` vollständig in das HA-Konfigurationsverzeichnis kopieren, sodass `/config/custom_components/magentatv_one_epg/manifest.json` existiert.
 3. Home Assistant neu starten.
 4. **Einstellungen → Geräte & Dienste → Integration hinzufügen → MagentaTV One EPG**.
-5. Die gekoppelte Android-TV-Fernbedienung auswählen. EPG-Tastenfolge standardmäßig GUIDE; XMLTV ist optional.
+5. Die gekoppelte Android-TV-Fernbedienung auswählen. EPG-Tastenfolge standardmäßig GUIDE; der Programmführer verwendet standardmäßig FreeEPG.
 
 ## 3. Über HACS installieren
 
@@ -71,9 +92,9 @@ Die Nummern und XMLTV-IDs sind ausschließlich illustrative Beispiele, keine bes
 7 | Mein Sender |
 ```
 
-- Quelle: Eine vom eigenen EPG-Anbieter bereitgestellte HTTP(S)-URL eintragen. Kein Benutzername/Passwort in der URL. HTTPS empfohlen, wenn der Feed nicht aus dem lokalen Netz kommt.
-- Automatische Aktualisierung alle 30 Minuten, Darstellung der laufenden Sendung alle 30 Sekunden aktualisiert. Bis zu sieben Tage werden intern berücksichtigt; der Sensor zeigt bis zu acht aktuelle/kommende Sendungen an.
-- XMLTV-Dateien bis 30 MiB, unkomprimiert und nach Dekompression. Zeitangaben ohne Zeitzonenoffset werden als UTC behandelt.
+- Quelle: Das Feld leer lassen für FreeEPG Deutschland oder eine vom eigenen EPG-Anbieter bereitgestellte HTTP(S)-URL eintragen. Kein Benutzername/Passwort in der URL. HTTPS empfohlen. Der Abruf kann über „EPG-Daten laden“ deaktiviert werden.
+- Automatische Aktualisierung alle vier Stunden (FreeEPG) bzw. alle 30 Minuten (eigene XMLTV-URL), Darstellung der laufenden Sendung alle 30 Sekunden aktualisiert. Bis zu sieben Tage werden intern berücksichtigt; der Sensor zeigt bis zu acht aktuelle/kommende Sendungen an.
+- XMLTV-Dateien bis 64 MiB, unkomprimiert und nach Dekompression. Zeitangaben ohne Zeitzonenoffset werden als UTC behandelt.
 - Der Sensor zeigt ausschließlich die Programmplanung der letzten über diese Integration angeforderten Senderwahl. Wird über die Originalfernbedienung umgeschaltet, kann er davon nichts wissen. Bei neuem Start oder unklarem Senderwechsel über die Integration bleibt die Anzeige zunächst leer.
 - Die Zifferntasten werden einzeln mit Pause (250 ms) gesendet. Bei Bedarf die Option „mit ENTER bestätigen“ einschalten. Für Sendernummern sollte Live-TV aktiv und der EPG geschlossen sein.
 
@@ -97,22 +118,33 @@ data:
 response_variable: epg
 ```
 
+Die vollständige Programmübersicht liefert zusätzlich:
+
+```yaml
+action: magentatv_one_epg.get_guide
+data:
+  hours: 3
+  query: "ZDF"
+  limit: 24
+response_variable: guide
+```
+
 Wenn mehrere Integrationen eingerichtet wurden, die jeweilige Instanz im Aktionsdialog wählen bzw. `entry_id` im Datenfeld angeben. Die Senderwahl schickt den Befehl, bestätigt aber nicht den Empfang des Senders.
 
 ## Dashboard
 
-Unter `examples/dashboard.yaml` liegt ein YAML-Beispiel für native HA-Karten mit EPG-Buttons, Senderauswahl und Programmübersicht. Die beispielhaften Entity-IDs unbedingt durch die tatsächlich erzeugten IDs ersetzen. Ohne XMLTV die Markdown-Karte weglassen; ohne Senderliste auch die Senderauswahl weglassen.
+Für die neue EPG-Karte ist die oben angegebene Konfiguration ausreichend. Unter `examples/dashboard.yaml` liegt zusätzlich ein YAML-Beispiel für native HA-Karten mit EPG-Buttons, Senderauswahl und Programmübersicht. Die beispielhaften Entity-IDs unbedingt durch die tatsächlich erzeugten IDs ersetzen. Ohne XMLTV die Markdown-Karte weglassen; ohne Senderliste auch die Senderauswahl weglassen.
 
 ## Problembehandlung
 
 - Steuerung funktioniert nicht: Integration Android TV Remote direkt testen, Box einschalten und Verbindung prüfen.
 - Senderwechsel falsch: eigene Sendernummern kontrollieren, Live-TV öffnen, ENTER-Option testen.
-- XMLTV leer: URL und XMLTV-ID prüfen, einen zugeordneten Sender über die Integration wählen und einige Sekunden warten. Unter System → Protokolle nach „XMLTV-Abruf fehlgeschlagen“ suchen. Unbekannte oder veraltete Programme werden nicht erfunden.
+- XMLTV leer: EPG-Option aktivieren, Internetzugang oder eigene URL prüfen und etwas warten. Für die EPG-Karte ist keine Senderzuordnung erforderlich. Unter System → Protokolle nach „XMLTV-Abruf fehlgeschlagen“ suchen. Unbekannte oder veraltete Programme werden nicht erfunden.
 - EPG-Taste funktioniert nicht: alternative nachweislich funktionierende Android-Taste bzw. Tastenfolge konfigurieren. Die App-/Firmware-Unterstützung muss auf dem realen Gerät geprüft werden.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` prüft Senderzuordnung, Ziffernfolgen, XMLTV-Auswertung, Zeitoffsets und Eingabevalidierung. Eine vollständige Laufzeitprüfung in Home Assistant und auf der MagentaTV One 2 steht noch aus.
+`python3 -m unittest discover -s tests -v` prüft Senderzuordnung, Ziffernfolgen, XMLTV-Auswertung, Zeitoffsets und Eingabevalidierung. Die neuen Guide-Tests prüfen Senderkatalog, Zeitfenster, Suche und Sendernummern. Eine vollständige Laufzeitprüfung in Home Assistant und auf der MagentaTV One 2 steht noch aus.
 
 ## Referenzen
 

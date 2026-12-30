@@ -4,13 +4,14 @@
     "step": {
       "user": {
         "title": "MagentaTV One verbinden",
-        "description": "Wähle die gekoppelte Android-TV-Fernbedienung. Die XMLTV-Quelle ist optional.",
+        "description": "Fernbedienung auswählen. Die Programmübersicht nutzt standardmäßig FreeEPG Deutschland; eigene XMLTV-Quelle möglich.",
         "data": {
           "remote_entity": "Android TV Remote",
           "guide_keys": "EPG-Tastenfolge (mit Komma getrennt)",
           "channels": "Sender: Nummer | Name | XMLTV-ID (eine Zeile pro Sender)",
-          "xmltv_url": "XMLTV-URL (optional)",
-          "confirm_channel": "Sendernummer mit ENTER bestätigen"
+          "xmltv_url": "Eigene XMLTV-URL (leer = FreeEPG Deutschland)",
+          "confirm_channel": "Sendernummer mit ENTER bestätigen",
+          "enable_epg": "EPG-Daten laden (standardmäßig FreeEPG Deutschland)"
         }
       }
     },
@@ -27,13 +28,14 @@
     "step": {
       "init": {
         "title": "MagentaTV One verbinden",
-        "description": "Wähle die gekoppelte Android-TV-Fernbedienung. Die XMLTV-Quelle ist optional.",
+        "description": "Fernbedienung auswählen. Die Programmübersicht nutzt standardmäßig FreeEPG Deutschland; eigene XMLTV-Quelle möglich.",
         "data": {
           "remote_entity": "Android TV Remote",
           "guide_keys": "EPG-Tastenfolge (mit Komma getrennt)",
           "channels": "Sender: Nummer | Name | XMLTV-ID (eine Zeile pro Sender)",
-          "xmltv_url": "XMLTV-URL (optional)",
-          "confirm_channel": "Sendernummer mit ENTER bestätigen"
+          "xmltv_url": "Eigene XMLTV-URL (leer = FreeEPG Deutschland)",
+          "confirm_channel": "Sendernummer mit ENTER bestätigen",
+          "enable_epg": "EPG-Daten laden (standardmäßig FreeEPG Deutschland)"
         }
       }
     },

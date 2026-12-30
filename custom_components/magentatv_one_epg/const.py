@@ -20,3 +20,7 @@ KEYS = {
     "next": ("Sender weiter", "mdi:skip-next", "CHANNEL_UP"),
     "previous": ("Sender zurück", "mdi:skip-previous", "CHANNEL_DOWN"),
 }
+
+CONF_ENABLE_EPG = "enable_epg"
+DEFAULT_FEED = "https://www.free-epg.de/api/epg/de.xml.gz"
+CARD_URL = "/magentatv_one_epg/static/epg-card.js?v=0.2.0"

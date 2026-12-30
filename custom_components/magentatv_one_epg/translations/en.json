@@ -4,13 +4,14 @@
     "step": {
       "user": {
         "title": "Connect MagentaTV One",
-        "description": "Select the paired Android TV Remote. XMLTV is optional.",
+        "description": "Choose your paired remote. Guide uses FreeEPG Germany by default; a custom XMLTV feed is optional.",
         "data": {
           "remote_entity": "Android TV Remote",
           "guide_keys": "Guide keys (comma-separated)",
           "channels": "Channels: number | name | XMLTV-ID (one per line)",
-          "xmltv_url": "XMLTV URL (optional)",
-          "confirm_channel": "Confirm channel with ENTER"
+          "xmltv_url": "Custom XMLTV URL (empty = FreeEPG Germany)",
+          "confirm_channel": "Confirm channel with ENTER",
+          "enable_epg": "Load TV listings (default: FreeEPG Germany)"
         }
       }
     },
@@ -27,13 +28,14 @@
     "step": {
       "init": {
         "title": "Connect MagentaTV One",
-        "description": "Select the paired Android TV Remote. XMLTV is optional.",
+        "description": "Choose your paired remote. Guide uses FreeEPG Germany by default; a custom XMLTV feed is optional.",
         "data": {
           "remote_entity": "Android TV Remote",
           "guide_keys": "Guide keys (comma-separated)",
           "channels": "Channels: number | name | XMLTV-ID (one per line)",
-          "xmltv_url": "XMLTV URL (optional)",
-          "confirm_channel": "Confirm channel with ENTER"
+          "xmltv_url": "Custom XMLTV URL (empty = FreeEPG Germany)",
+          "confirm_channel": "Confirm channel with ENTER",
+          "enable_epg": "Load TV listings (default: FreeEPG Germany)"
         }
       }
     },

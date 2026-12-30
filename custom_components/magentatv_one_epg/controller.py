@@ -6,8 +6,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-from .const import CONF_REMOTE, CONF_GUIDE, CONF_CHANNELS, CONF_FEED, CONF_ENTER, DEFAULT_GUIDE, DOMAIN
-from .model import MAX_XML, parse_channels, parse_keys, channel_keys, parse_xmltv
+from .const import CONF_REMOTE, CONF_GUIDE, CONF_CHANNELS, CONF_FEED, CONF_ENTER, DEFAULT_GUIDE, DOMAIN, DEFAULT_FEED, CONF_ENABLE_EPG
+from .model import MAX_XML, parse_channels, parse_keys, channel_keys, parse_catalog
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -20,11 +20,12 @@ class Controller:
         self.guide_keys = parse_keys(values.get(CONF_GUIDE, DEFAULT_GUIDE))
         self.channels = parse_channels(values.get(CONF_CHANNELS, ""))
         self.confirm = values.get(CONF_ENTER, False)
-        self.feed_url = values.get(CONF_FEED, "").strip()
+        self.feed_url = values.get(CONF_FEED, "").strip() or DEFAULT_FEED
+        self.feed_enabled = values.get(CONF_ENABLE_EPG, True)
         self.lock = asyncio.Lock()
         self.selected = None
         self.signal = f"{DOMAIN}_{entry.entry_id}_selected"
-        self.coordinator = EPGCoordinator(hass, self.feed_url, {c.xmltv_id for c in self.channels if c.xmltv_id}) if self.feed_url else None
+        self.coordinator = EPGCoordinator(hass, self.feed_url) if self.feed_enabled else None
 
     @property
     def available(self):
@@ -61,10 +62,9 @@ class Controller:
                 async_dispatcher_send(self.hass, self.signal)
 
 class EPGCoordinator(DataUpdateCoordinator):
-    def __init__(self, hass, url, ids):
-        super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=timedelta(minutes=30))
+    def __init__(self, hass, url):
+        super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=timedelta(hours=4) if url == DEFAULT_FEED else timedelta(minutes=30))
         self.url = url
-        self.ids = ids
 
     async def _async_update_data(self):
         try:
@@ -77,7 +77,7 @@ class EPGCoordinator(DataUpdateCoordinator):
                         buffer.extend(chunk)
                         if len(buffer) > MAX_XML:
                             raise ValueError("XMLTV-Datei zu groß")
-            return await self.hass.async_add_executor_job(parse_xmltv, bytes(buffer), self.ids)
+            return await self.hass.async_add_executor_job(parse_catalog, bytes(buffer))
         except Exception as err:
             # Do not log full feed URLs, which may contain a private token.
             raise UpdateFailed(f"XMLTV-Abruf fehlgeschlagen ({type(err).__name__})") from None

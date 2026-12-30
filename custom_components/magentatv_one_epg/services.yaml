@@ -50,3 +50,49 @@ get_schedule:
           min: 1
           max: 48
           mode: box
+get_guide:
+  name: EPG-Übersicht abrufen
+  description: Gibt einen Ausschnitt der EPG-Zeitachse für mehrere Sender zurück.
+  fields:
+    entry_id:
+      name: Integration
+      selector:
+        config_entry:
+          integration: magentatv_one_epg
+    start:
+      name: Beginn (ISO 8601 mit Zeitzone)
+      selector:
+        text:
+    hours:
+      name: Stunden
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 12
+          mode: box
+    query:
+      name: Sender-Suche
+      selector:
+        text:
+    offset:
+      name: Ab Senderposition
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 4000
+          mode: box
+    limit:
+      name: Maximale Anzahl Sender
+      default: 24
+      selector:
+        number:
+          min: 1
+          max: 50
+          mode: box
+    mapped_only:
+      name: Nur zugeordnete Sender
+      default: false
+      selector:
+        boolean:
