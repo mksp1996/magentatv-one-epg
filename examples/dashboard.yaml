@@ -1,0 +1,102 @@
+# Als vertikalen Stapel in eine manuelle Lovelace-Karte einfügen.
+# Alle Entity-IDs unten sind Beispiele. Reale IDs unter Geräte & Dienste nachsehen.
+type: vertical-stack
+cards:
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: button
+        name: EPG
+        entity: button.magenta_tv_one_epg_epg_offnen
+        icon: mdi:television-guide
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.magenta_tv_one_epg_epg_offnen
+      - type: button
+        name: Hoch
+        entity: button.magenta_tv_one_epg_hoch
+        icon: mdi:chevron-up
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.magenta_tv_one_epg_hoch
+      - type: button
+        name: Info
+        entity: button.magenta_tv_one_epg_sendungsinfo
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.magenta_tv_one_epg_sendungsinfo
+      - type: button
+        name: Links
+        entity: button.magenta_tv_one_epg_links
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.magenta_tv_one_epg_links
+      - type: button
+        name: OK
+        entity: button.magenta_tv_one_epg_ok
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.magenta_tv_one_epg_ok
+      - type: button
+        name: Rechts
+        entity: button.magenta_tv_one_epg_rechts
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.magenta_tv_one_epg_rechts
+      - type: button
+        name: Zurück
+        entity: button.magenta_tv_one_epg_zuruck
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.magenta_tv_one_epg_zuruck
+      - type: button
+        name: Runter
+        entity: button.magenta_tv_one_epg_runter
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.magenta_tv_one_epg_runter
+      - type: button
+        name: Live-TV
+        entity: button.magenta_tv_one_epg_live_tv
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.magenta_tv_one_epg_live_tv
+  - type: entities
+    title: Senderwahl
+    entities:
+      - select.magenta_tv_one_epg_sender_zuletzt_gewahlt
+  - type: markdown
+    title: Programmübersicht
+    content: |
+      {% set epg = 'sensor.magenta_tv_one_epg_programmubersicht' %}
+      {% set sender = state_attr(epg, 'sender') %}
+      {% if has_value(epg) or sender %}
+        **{{ sender or 'Kein Sender gewählt' }}**
+        {% for p in (state_attr(epg, 'programme') or []) %}
+        - **{{ as_local(as_datetime(p.start)).strftime('%H:%M') }}** {{ p.title }}
+        {% else %}
+        Keine aktuellen Programmdaten.
+        {% endfor %}
+      {% else %}
+        Bitte einen Sender wählen bzw. XMLTV-Quelle prüfen.
+      {% endif %}
+      _Zuletzt angeforderter Sender; keine Rückmeldung der Box._

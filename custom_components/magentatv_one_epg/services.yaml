@@ -1,0 +1,52 @@
+open_guide:
+  name: EPG öffnen
+  description: Öffnet die Programmübersicht auf der Box mit der eingestellten Tastenfolge.
+  fields:
+    entry_id:
+      name: Integration
+      description: Nur bei mehreren Instanzen erforderlich.
+      selector:
+        config_entry:
+          integration: magentatv_one_epg
+tune:
+  name: Sender wechseln
+  description: Sendet die Ziffern einer Sendernummer an die Box.
+  fields:
+    entry_id:
+      name: Integration
+      selector:
+        config_entry:
+          integration: magentatv_one_epg
+    number:
+      name: Sendernummer
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 9999
+          mode: box
+get_schedule:
+  name: Programm abrufen
+  description: Liefert aktuelle und folgende Sendungen aus der optionalen XMLTV-Quelle.
+  fields:
+    entry_id:
+      name: Integration
+      selector:
+        config_entry:
+          integration: magentatv_one_epg
+    number:
+      name: Sendernummer
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 9999
+          mode: box
+    limit:
+      name: Maximale Anzahl
+      default: 8
+      selector:
+        number:
+          min: 1
+          max: 48
+          mode: box

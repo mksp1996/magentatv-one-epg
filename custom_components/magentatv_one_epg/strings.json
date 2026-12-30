@@ -1,0 +1,47 @@
+{
+  "title": "MagentaTV One EPG",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect MagentaTV One",
+        "description": "Select the paired Android TV Remote. XMLTV is optional.",
+        "data": {
+          "remote_entity": "Android TV Remote",
+          "guide_keys": "Guide keys (comma-separated)",
+          "channels": "Channels: number | name | XMLTV-ID (one per line)",
+          "xmltv_url": "XMLTV URL (optional)",
+          "confirm_channel": "Confirm channel with ENTER"
+        }
+      }
+    },
+    "error": {
+      "invalid_guide_keys": "Invalid key sequence.",
+      "invalid_channels": "Invalid or duplicate channel mapping.",
+      "invalid_xmltv_url": "Use a valid HTTP(S) URL without credentials."
+    },
+    "abort": {
+      "already_configured": "This remote is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Connect MagentaTV One",
+        "description": "Select the paired Android TV Remote. XMLTV is optional.",
+        "data": {
+          "remote_entity": "Android TV Remote",
+          "guide_keys": "Guide keys (comma-separated)",
+          "channels": "Channels: number | name | XMLTV-ID (one per line)",
+          "xmltv_url": "XMLTV URL (optional)",
+          "confirm_channel": "Confirm channel with ENTER"
+        }
+      }
+    },
+    "error": {
+      "invalid_guide_keys": "Invalid key sequence.",
+      "invalid_channels": "Invalid or duplicate channel mapping.",
+      "invalid_xmltv_url": "Use a valid HTTP(S) URL without credentials.",
+      "remote_fixed": "Create a new entry to change the remote."
+    }
+  }
+}

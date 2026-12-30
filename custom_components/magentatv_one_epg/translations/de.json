@@ -1,0 +1,47 @@
+{
+  "title": "MagentaTV One EPG",
+  "config": {
+    "step": {
+      "user": {
+        "title": "MagentaTV One verbinden",
+        "description": "Wähle die gekoppelte Android-TV-Fernbedienung. Die XMLTV-Quelle ist optional.",
+        "data": {
+          "remote_entity": "Android TV Remote",
+          "guide_keys": "EPG-Tastenfolge (mit Komma getrennt)",
+          "channels": "Sender: Nummer | Name | XMLTV-ID (eine Zeile pro Sender)",
+          "xmltv_url": "XMLTV-URL (optional)",
+          "confirm_channel": "Sendernummer mit ENTER bestätigen"
+        }
+      }
+    },
+    "error": {
+      "invalid_guide_keys": "Ungültige Tastenfolge.",
+      "invalid_channels": "Ungültige oder doppelte Senderzuordnung.",
+      "invalid_xmltv_url": "Gültige HTTP(S)-URL ohne Benutzername/Passwort verwenden."
+    },
+    "abort": {
+      "already_configured": "Diese Fernbedienung ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "MagentaTV One verbinden",
+        "description": "Wähle die gekoppelte Android-TV-Fernbedienung. Die XMLTV-Quelle ist optional.",
+        "data": {
+          "remote_entity": "Android TV Remote",
+          "guide_keys": "EPG-Tastenfolge (mit Komma getrennt)",
+          "channels": "Sender: Nummer | Name | XMLTV-ID (eine Zeile pro Sender)",
+          "xmltv_url": "XMLTV-URL (optional)",
+          "confirm_channel": "Sendernummer mit ENTER bestätigen"
+        }
+      }
+    },
+    "error": {
+      "invalid_guide_keys": "Ungültige Tastenfolge.",
+      "invalid_channels": "Ungültige oder doppelte Senderzuordnung.",
+      "invalid_xmltv_url": "Gültige HTTP(S)-URL ohne Benutzername/Passwort verwenden.",
+      "remote_fixed": "Fernbedienung kann nicht geändert werden; bitte eine neue Instanz anlegen."
+    }
+  }
+}
